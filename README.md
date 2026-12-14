@@ -36,6 +36,21 @@ android-remote-web/
     └── index.html
 ```
 
+## Build & Run
+
+Bash
+
+```shell
+cargo build --release
+strip target/release/android-remote-web
+
+BIND_ADDR=0.0.0.0:8080 \
+PHONE_ADDR=127.0.0.1:5555 \
+REMOTE_TOKEN=your-secret-token \
+./target/release/android-remote-web
+```
+
+
   Open `http://<server-host>:8080` in your browser. If `REMOTE_TOKEN` is set, enter it in the token field at the top of the UI (stored in `localStorage` for convenience).
 
 ## Environment Variables
