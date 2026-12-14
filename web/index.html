@@ -1,25 +1,55 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-
   <title>Android Remote Web</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233b82f6'%3E%3Crect x='6' y='2' width='12' height='20' rx='3' ry='3'/%3E%3Ccircle cx='12' cy='18' r='1.2' fill='%23111114'/%3E%3C/svg%3E" />
- <style>
-    :root {
+  <style>
+    :root,
+    [data-theme="dark"] {
       --bg: #111114;
       --panel: #1a1a1f;
+      --panel-border: #2a2a33;
       --btn: #27272e;
       --btn-hover: #34343d;
       --accent: #1d4ed8;
+      --accent-hover: #2563eb;
       --danger: #7f1d1d;
+      --danger-hover: #991b1b;
       --text: #f4f4f5;
       --muted: #a1a1aa;
       --ok: #22c55e;
       --err: #f87171;
+      --log-bg: #0b0b0d;
+      --log-border: #26262d;
+      --log-ok: #93c5fd;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    [data-theme="light"] {
+      --bg: #f4f5f7;
+      --panel: #ffffff;
+      --panel-border: #d4d4d8;
+      --btn: #e4e4e7;
+      --btn-hover: #d4d4d8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --text: #18181b;
+      --muted: #52525b;
+      --ok: #16a34a;
+      --err: #dc2626;
+      --log-bg: #fafafa;
+      --log-border: #d4d4d8;
+      --log-ok: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
     body {
       margin: 0;
       padding: 16px;
@@ -27,181 +57,526 @@
       color: var(--text);
       display: flex;
       justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
+
     .app {
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--panel-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #71717a;
+      display: inline-block;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
     .row {
       display: flex;
       gap: 8px;
       align-items: center;
       flex-wrap: wrap;
     }
-    input, button {
+
+    input,
+    button {
       border: 0;
       border-radius: 8px;
       padding: 10px 14px;
       font-size: 14px;
       color: var(--text);
     }
+
     input {
-      background: var(--panel);
+      background: var(--bg);
+      border: 1px solid var(--panel-border);
       flex: 1 1 180px;
       min-width: 0;
     }
+
+    input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+    }
+
     input.pin-input {
       flex: 0 1 150px;
     }
+
     button {
       background: var(--btn);
       cursor: pointer;
       font-weight: 600;
       white-space: nowrap;
+      transition: background-color 0.12s ease;
     }
-    button:hover { background: var(--btn-hover); }
-    .accent { background: var(--accent); }
-    .danger { background: var(--danger); }
+
+    button:hover {
+      background: var(--btn-hover);
+    }
+
+    .accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .accent:hover {
+      background: var(--accent-hover);
+    }
+
+    .danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .danger:hover {
+      background: var(--danger-hover);
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
       gap: 8px;
     }
+
     @media (min-width: 540px) {
       .grid {
         grid-template-columns: repeat(3, 1fr);
         gap: 10px;
       }
     }
+
     .grid button {
-      padding: 14px 10px;
+      padding: 13px 10px;
       font-size: 14px;
     }
-    .dot { font-size: 16px; }
+
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .dpad button {
+      padding: 14px;
+      font-size: 16px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .chip button {
+      background: transparent;
+      padding: 0 2px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1;
+    }
+
+    .chip button:hover {
+      color: var(--err);
+      background: transparent;
+    }
+
     .meta {
       display: flex;
       justify-content: space-between;
       gap: 12px;
       font-size: 12.5px;
       color: var(--muted);
+      flex-wrap: wrap;
     }
+
     .log {
-      background: #0b0b0d;
-      border: 1px solid #26262d;
+      background: var(--log-bg);
+      border: 1px solid var(--log-border);
       border-radius: 8px;
       padding: 10px 12px;
-      height: 170px;
+      height: 220px;
       overflow-y: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       line-height: 1.45;
     }
-    .log-ok { color: #93c5fd; }
+
+    .log-ok { color: var(--log-ok); }
     .log-err { color: var(--err); }
     .log-info { color: var(--muted); }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--panel);
-      border: 1px solid #2a2a33;
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 12px;
-      color: var(--text);
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
     }
-    .chip button {
-      background: transparent;
-      padding: 0 2px;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1;
+
+    .view.active {
+      display: flex;
     }
-    .chip button:hover { color: var(--err); background: transparent; }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="row">
-      <input id="token" type="password" placeholder="Optional token (REMOTE_TOKEN)" />
-    </div>
-   <div class="row">
-      <button type="button" onclick="togglePairBox()">Pair PIN</button>
-      <input id="addr" type="text" value="192.168.8.70:5555" placeholder="Connect IP:Port (rotating)" />
-      <button type="button" onclick="saveCurrentIp()">Save</button>
-      <button id="connectBtn" class="accent" onclick="connectPhone()">Connect</button>
-      <span id="dot" class="dot" style="color:#71717a;">●</span>
-    </div>
+    <!-- Top SPA Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span>Android Remote</span>
+        <span class="status-pill">
+          <span id="dot" class="dot"></span>
+          <span id="connLabel">Disconnected</span>
+        </span>
+      </div>
 
-    <div id="savedIps" class="row" style="flex-wrap:wrap; gap:6px;"></div>
+      <nav class="nav-group" aria-label="Views">
+        <button id="tabRemote" type="button" class="tab-btn active" onclick="switchView('remote')">Remote</button>
+        <button id="tabLogs" type="button" class="tab-btn" onclick="switchView('logs')">Connection &amp; Logs</button>
+        <button id="themeBtn" type="button" onclick="toggleTheme()" title="Toggle light/dark theme">☀ Light</button>
+      </nav>
+    </header>
 
-  <div id="pairBox" class="row" style="display:none;">
-      <input id="pairAddr" type="text" placeholder="Pair IP:Port (from Pair with pairing code)" />
-      <input id="pairPin" class="pin-input" type="text" inputmode="numeric" maxlength="8" placeholder="6-digit PIN" />
-      <button type="button" onclick="pairPhone()">Pair</button>
-    </div>
-  
+    <!-- Always-Accessible Quick Connect Bar -->
+    <section class="card">
+      <div class="row">
+        <button type="button" onclick="togglePairBox()">Pair PIN</button>
+        <input id="addr" type="text" list="savedIpList" autocomplete="off" value="192.168.8.70:5555" placeholder="Connect IP:Port (rotating)" />
+        <datalist id="savedIpList"></datalist>
+        <button type="button" onclick="saveCurrentIp()">Save</button>
+        <button id="connectBtn" type="button" class="accent" onclick="connectPhone()">Connect</button>
+      </div>
 
-   <div class="grid">
-      <button class="danger" onclick="sendKey(26, 'Power')">⏻ Power</button>
-      <button onclick="sendKey(221, 'Bright+')">☀ Bright +</button>
-      <button onclick="sendKey(220, 'Bright-')">☾ Bright -</button>
+      <div id="savedIps" class="row" style="flex-wrap:wrap; gap:6px;"></div>
 
-      <button onclick="sendKey(88, 'Prev')">⏮ Prev</button>
-      <button class="accent" onclick="sendKey(85, 'Play/Pause')">⏯ Play</button>
-      <button onclick="sendKey(87, 'Next')">⏭ Next</button>
+      <div id="pairBox" class="row" style="display:none;">
+        <input id="pairAddr" type="text" placeholder="Pair IP:Port (from Pair with pairing code)" />
+        <input id="pairPin" class="pin-input" type="text" inputmode="numeric" maxlength="8" placeholder="6-digit PIN" />
+        <button type="button" onclick="pairPhone()">Pair</button>
+      </div>
+    </section>
 
-      <button onclick="sendCmd('cmd media_session dispatch rewind', 'Seek -')">⏪ Seek -</button>
-      <button onclick="sendKey(86, 'Stop')">⏹ Stop</button>
-      <button onclick="sendCmd('cmd media_session dispatch fast-forward', 'Seek +')">⏩ Seek +</button>
+    <!-- SPA View 1: Remote Controls -->
+    <main id="viewRemote" class="view active">
+      <section class="card">
+        <div class="section-label">Media, Volume &amp; System</div>
+        <div class="grid">
+          <button type="button" class="danger" onclick="sendKey(26, 'Power')">⏻ Power</button>
+          <button type="button" onclick="sendKey(221, 'Bright+')">☀ Bright +</button>
+          <button type="button" onclick="sendKey(220, 'Bright-')">☾ Bright -</button>
 
-      <button onclick="sendKey(25, 'Vol -')">🔉 Vol -</button>
-      <button onclick="sendKey(164, 'Mute')">🔇 Mute</button>
-      <button onclick="sendKey(24, 'Vol +')">🔊 Vol +</button>
+          <button type="button" onclick="sendKey(88, 'Prev')">⏮ Prev</button>
+          <button type="button" class="accent" onclick="sendKey(85, 'Play/Pause')">⏯ Play</button>
+          <button type="button" onclick="sendKey(87, 'Next')">⏭ Next</button>
 
-      <button onclick="sendKey(4, 'Back')">◀ Back</button>
-      <button onclick="sendKey(3, 'Home')">● Home</button>
-      <button onclick="sendKey(187, 'Recents')">■ Recents</button>
+          <button type="button" onclick="sendCmd('cmd media_session dispatch rewind', 'Seek -')">⏪ Seek -</button>
+          <button type="button" onclick="sendKey(86, 'Stop')">⏹ Stop</button>
+          <button type="button" onclick="sendCmd('cmd media_session dispatch fast-forward', 'Seek +')">⏩ Seek +</button>
 
-      <button onclick="sendCmd('cmd statusbar expand-notifications', 'Notif')">↓ Notif</button>
-      <button onclick="sendKey(120, 'Shot')">📷 Shot</button>
-      <button onclick="sendKey(164, 'Mute')">🔇 Mute</button>
-    </div>
+          <button type="button" onclick="sendKey(25, 'Vol -')">🔉 Vol -</button>
+          <button type="button" onclick="sendKey(164, 'Mute')">🔇 Mute</button>
+          <button type="button" onclick="sendKey(24, 'Vol +')">🔊 Vol +</button>
 
-  <div class="row">
-      <input id="textBox" type="text" placeholder="Type text to phone..." onkeydown="if(event.key==='Enter') sendText()" />
-      <button onclick="sendText()">Send</button>
-    </div>
+          <button type="button" onclick="sendKey(4, 'Back')">◀ Back</button>
+          <button type="button" onclick="sendKey(3, 'Home')">● Home</button>
+          <button type="button" onclick="sendKey(187, 'Recents')">■ Recents</button>
 
-    <div class="meta">
+          <button type="button" onclick="sendCmd('cmd statusbar expand-notifications', 'Notif')">↓ Notif</button>
+          <button type="button" onclick="sendKey(120, 'Shot')">📷 Shot</button>
+          <button type="button" onclick="sendCmd('cmd media_session list', 'Sessions')">♪ Sessions</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-label">Navigation (D-Pad)</div>
+        <div class="dpad">
+          <div></div>
+          <button type="button" onclick="sendKey(19, 'Up')">▲</button>
+          <div></div>
+
+          <button type="button" onclick="sendKey(21, 'Left')">◀</button>
+          <button type="button" class="accent" onclick="sendKey(66, 'OK')">OK</button>
+          <button type="button" onclick="sendKey(22, 'Right')">▶</button>
+
+          <button type="button" onclick="sendKey(4, 'Back')">↩</button>
+          <button type="button" onclick="sendKey(20, 'Down')">▼</button>
+          <button type="button" onclick="sendKey(187, 'Recents')">■</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-label">Scroll</div>
+        <div class="grid">
+          <button type="button" onclick="sendCmd('input swipe 540 600 540 1600 220', 'Scroll Up')">↑ Scroll Up</button>
+          <button type="button" onclick="sendCmd('input swipe 540 1600 540 600 220', 'Scroll Down')">↓ Scroll Down</button>
+          <button type="button" onclick="sendCmd('input swipe 900 1200 180 1200 180', 'Swipe →')">→ Next Page</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-label">Quick Launch</div>
+        <div class="row">
+          <input id="pkgInput" type="text" placeholder="Package name (e.g. com.android.settings)" onkeydown="if(event.key==='Enter') launchApp(this.value)" />
+          <button type="button" onclick="launchApp(document.getElementById('pkgInput').value)">Launch</button>
+        </div>
+        <div class="row" style="gap:6px;">
+          <button type="button" onclick="launchApp('com.android.settings')">Settings</button>
+          <button type="button" onclick="launchApp('com.termux')">Termux</button>
+          <button type="button" onclick="launchApp('com.audiobookshelf.app')">Audiobookshelf</button>
+          <button type="button" onclick="launchApp('com.brave.browser')">Brave</button>
+          <button type="button" onclick="launchApp('com.android.swingmusic')">Swingmusic</button>
+          <button type="button" onclick="launchApp('com.alphainventor.filemanager')">FileManager</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-label">Text Input</div>
+        <div class="row">
+          <input id="textBox" type="text" placeholder="Type text to phone..." onkeydown="if(event.key==='Enter') sendText()" />
+          <button type="button" onclick="sendText()">Send</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- SPA View 2: Auth & Command Logs -->
+    <section id="viewLogs" class="view">
+      <div class="card">
+        <div class="section-label">Server Token</div>
+        <div class="row">
+          <input id="token" type="password" placeholder="Optional token (REMOTE_TOKEN)" />
+          <button type="button" onclick="refreshState()">Sync State</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Command Log</div>
+        <div id="log" class="log"></div>
+      </div>
+    </section>
+
+    <!-- Footer Status Bar -->
+    <footer class="meta">
       <span id="feedback">Ready</span>
       <span id="sentCount">Sent: 0</span>
-    </div>
-
-    <div id="log" class="log"></div>
+    </footer>
   </div>
 
   <script>
+    const IPS_KEY = "android_remote_ips";
+    const LAST_IP_KEY = "android_remote_last_ip";
+    const TOKEN_KEY = "remote_token";
+    const THEME_KEY = "android_remote_theme";
+    const VIEW_KEY = "android_remote_view";
+
     const tokenEl = document.getElementById("token");
-    tokenEl.value = localStorage.getItem("remote_token") || "";
-    tokenEl.addEventListener("change", () => localStorage.setItem("remote_token", tokenEl.value));
+    const addrEl = document.getElementById("addr");
+    const savedIpsEl = document.getElementById("savedIps");
+    const savedIpListEl = document.getElementById("savedIpList");
+    const themeBtn = document.getElementById("themeBtn");
+
+    function getPreferredTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "light" || saved === "dark") return saved;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
+        ? "light"
+        : "dark";
+    }
+
+    function applyTheme(theme) {
+      const next = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(THEME_KEY, next);
+      if (themeBtn) {
+        themeBtn.textContent = next === "dark" ? "☀ Light" : "☾ Dark";
+      }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(current === "dark" ? "light" : "dark");
+    }
+
+    function switchView(view) {
+      const target = view === "logs" ? "logs" : "remote";
+      localStorage.setItem(VIEW_KEY, target);
+
+      const isRemote = target === "remote";
+      document.getElementById("viewRemote").classList.toggle("active", isRemote);
+      document.getElementById("viewLogs").classList.toggle("active", !isRemote);
+      document.getElementById("tabRemote").classList.toggle("active", isRemote);
+      document.getElementById("tabLogs").classList.toggle("active", !isRemote);
+    }
+
+    function getSavedIps() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(IPS_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function setSavedIps(list) {
+      localStorage.setItem(IPS_KEY, JSON.stringify(list.slice(0, 12)));
+      renderSavedIps();
+    }
+
+    function saveIp(ip, selectIt = false) {
+      const clean = (ip || "").trim();
+      if (!clean) return;
+      localStorage.setItem(LAST_IP_KEY, clean);
+      const current = getSavedIps().filter(x => x !== clean);
+      current.unshift(clean);
+      setSavedIps(current);
+      if (selectIt && addrEl) addrEl.value = clean;
+    }
+
+    function saveCurrentIp() {
+      saveIp(addrEl ? addrEl.value : "", false);
+    }
+
+    function removeIp(ip) {
+      setSavedIps(getSavedIps().filter(x => x !== ip));
+    }
+
+    function useSavedIp(ip) {
+      if (addrEl) addrEl.value = ip;
+      localStorage.setItem(LAST_IP_KEY, ip);
+    }
+
+    function renderSavedIps() {
+      const ips = getSavedIps();
+
+      if (savedIpListEl) {
+        savedIpListEl.innerHTML = "";
+        ips.forEach((ip) => {
+          const opt = document.createElement("option");
+          opt.value = ip;
+          savedIpListEl.appendChild(opt);
+        });
+      }
+
+      if (savedIpsEl) {
+        savedIpsEl.innerHTML = "";
+        ips.forEach((ip) => {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+
+          const label = document.createElement("span");
+          label.style.cursor = "pointer";
+          label.textContent = ip;
+          label.addEventListener("click", () => useSavedIp(ip));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.title = "Remove";
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            removeIp(ip);
+          });
+
+          chip.appendChild(label);
+          chip.appendChild(delBtn);
+          savedIpsEl.appendChild(chip);
+        });
+      }
+    }
 
     function headers() {
       const h = { "Content-Type": "application/json" };
-      if (tokenEl.value.trim()) h["X-Remote-Token"] = tokenEl.value.trim();
+      const tok = tokenEl ? tokenEl.value.trim() : "";
+      if (tok) h["X-Remote-Token"] = tok;
       return h;
     }
 
     function renderState(st) {
-      document.getElementById("dot").style.color = st.connected ? "#22c55e" : "#ef4444";
+      const dot = document.getElementById("dot");
+      const connLabel = document.getElementById("connLabel");
+      if (dot) dot.style.background = st.connected ? "var(--ok)" : "var(--err)";
+      if (connLabel) connLabel.textContent = st.connected ? "Connected" : "Disconnected";
+
       document.getElementById("connectBtn").textContent = st.connected ? "Reconnect" : "Connect";
       document.getElementById("feedback").textContent = st.last_feedback || "";
       document.getElementById("sentCount").textContent = "Sent: " + (st.sent_count ?? 0);
+
       const logEl = document.getElementById("log");
-      if (Array.isArray(st.logs)) {
+      if (logEl && Array.isArray(st.logs)) {
         logEl.innerHTML = st.logs.map(l =>
           `<div class="log-${l.kind || "info"}">${l.ts}  ${l.text}</div>`
         ).join("");
@@ -224,8 +599,24 @@
       return data;
     }
 
+    function refreshState() {
+      return api("/api/state");
+    }
+
+    function launchApp(pkg) {
+      const clean = (pkg || "").trim();
+      if (!clean) return;
+      sendCmd(
+        `monkey -p ${clean} -c android.intent.category.LAUNCHER 1`,
+        `Open ${clean}`
+      );
+    }
+
     function connectPhone() {
-      api("/api/connect", { addr: document.getElementById("addr").value.trim() });
+      const ip = addrEl ? addrEl.value.trim() : "";
+      if (!ip) return;
+      saveIp(ip, false);
+      api("/api/connect", { addr: ip });
     }
 
     function sendKey(code, label) {
@@ -235,6 +626,7 @@
     function sendCmd(cmd, label) {
       api("/api/cmd", { cmd, label });
     }
+
     function togglePairBox() {
       const box = document.getElementById("pairBox");
       box.style.display = box.style.display === "none" ? "flex" : "none";
@@ -253,8 +645,32 @@
       el.value = "";
     }
 
-    api("/api/state");
-    setInterval(() => api("/api/state"), 2500);
+    function initApp() {
+      applyTheme(getPreferredTheme());
+      switchView(localStorage.getItem(VIEW_KEY) || "remote");
+
+      if (tokenEl) {
+        tokenEl.value = localStorage.getItem(TOKEN_KEY) || "";
+        tokenEl.addEventListener("change", () => {
+          localStorage.setItem(TOKEN_KEY, tokenEl.value);
+        });
+      }
+
+      const lastIp = localStorage.getItem(LAST_IP_KEY);
+      if (lastIp && addrEl) {
+        addrEl.value = lastIp;
+      }
+      renderSavedIps();
+
+      refreshState();
+      setInterval(refreshState, 2500);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
