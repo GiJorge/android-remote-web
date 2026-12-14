@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>Android Remote Web</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233b82f6'%3E%3Crect x='6' y='2' width='12' height='20' rx='3' ry='3'/%3E%3Ccircle cx='12' cy='18' r='1.2' fill='%23111114'/%3E%3C/svg%3E" />
+ <style>
+    :root {
+      --bg: #111114;
+      --panel: #1a1a1f;
+      --btn: #27272e;
+      --btn-hover: #34343d;
+      --accent: #1d4ed8;
+      --danger: #7f1d1d;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --ok: #22c55e;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    input, button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    input {
+      background: var(--panel);
+      flex: 1 1 180px;
+      min-width: 0;
+    }
+    input.pin-input {
+      flex: 0 1 150px;
+    }
+    button {
+      background: var(--btn);
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    button:hover { background: var(--btn-hover); }
+    .accent { background: var(--accent); }
+    .danger { background: var(--danger); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 540px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+    }
+    .grid button {
+      padding: 14px 10px;
+      font-size: 14px;
+    }
+    .dot { font-size: 16px; }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .log {
+      background: #0b0b0d;
+      border: 1px solid #26262d;
+      border-radius: 8px;
+      padding: 10px 12px;
+      height: 170px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .log-ok { color: #93c5fd; }
+    .log-err { color: var(--err); }
+    .log-info { color: var(--muted); }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel);
+      border: 1px solid #2a2a33;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .chip button {
+      background: transparent;
+      padding: 0 2px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1;
+    }
+    .chip button:hover { color: var(--err); background: transparent; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="row">
+      <input id="token" type="password" placeholder="Optional token (REMOTE_TOKEN)" />
+    </div>
+   <div class="row">
+      <button type="button" onclick="togglePairBox()">Pair PIN</button>
+      <input id="addr" type="text" value="192.168.8.70:5555" placeholder="Connect IP:Port (rotating)" />
+      <button type="button" onclick="saveCurrentIp()">Save</button>
+      <button id="connectBtn" class="accent" onclick="connectPhone()">Connect</button>
+      <span id="dot" class="dot" style="color:#71717a;">●</span>
+    </div>
+
+    <div id="savedIps" class="row" style="flex-wrap:wrap; gap:6px;"></div>
+
+  <div id="pairBox" class="row" style="display:none;">
+      <input id="pairAddr" type="text" placeholder="Pair IP:Port (from Pair with pairing code)" />
+      <input id="pairPin" class="pin-input" type="text" inputmode="numeric" maxlength="8" placeholder="6-digit PIN" />
+      <button type="button" onclick="pairPhone()">Pair</button>
+    </div>
+  
+
+   <div class="grid">
+      <button class="danger" onclick="sendKey(26, 'Power')">⏻ Power</button>
+      <button onclick="sendKey(221, 'Bright+')">☀ Bright +</button>
+      <button onclick="sendKey(220, 'Bright-')">☾ Bright -</button>
+
+      <button onclick="sendKey(88, 'Prev')">⏮ Prev</button>
+      <button class="accent" onclick="sendKey(85, 'Play/Pause')">⏯ Play</button>
+      <button onclick="sendKey(87, 'Next')">⏭ Next</button>
+
+      <button onclick="sendCmd('cmd media_session dispatch rewind', 'Seek -')">⏪ Seek -</button>
+      <button onclick="sendKey(86, 'Stop')">⏹ Stop</button>
+      <button onclick="sendCmd('cmd media_session dispatch fast-forward', 'Seek +')">⏩ Seek +</button>
+
+      <button onclick="sendKey(25, 'Vol -')">🔉 Vol -</button>
+      <button onclick="sendKey(164, 'Mute')">🔇 Mute</button>
+      <button onclick="sendKey(24, 'Vol +')">🔊 Vol +</button>
+
+      <button onclick="sendKey(4, 'Back')">◀ Back</button>
+      <button onclick="sendKey(3, 'Home')">● Home</button>
+      <button onclick="sendKey(187, 'Recents')">■ Recents</button>
+
+      <button onclick="sendCmd('cmd statusbar expand-notifications', 'Notif')">↓ Notif</button>
+      <button onclick="sendKey(120, 'Shot')">📷 Shot</button>
+      <button onclick="sendKey(164, 'Mute')">🔇 Mute</button>
+    </div>
+
+  <div class="row">
+      <input id="textBox" type="text" placeholder="Type text to phone..." onkeydown="if(event.key==='Enter') sendText()" />
+      <button onclick="sendText()">Send</button>
+    </div>
+
+    <div class="meta">
+      <span id="feedback">Ready</span>
+      <span id="sentCount">Sent: 0</span>
+    </div>
+
+    <div id="log" class="log"></div>
+  </div>
+
+  <script>
+    const tokenEl = document.getElementById("token");
+    tokenEl.value = localStorage.getItem("remote_token") || "";
+    tokenEl.addEventListener("change", () => localStorage.setItem("remote_token", tokenEl.value));
+
+    function headers() {
+      const h = { "Content-Type": "application/json" };
+      if (tokenEl.value.trim()) h["X-Remote-Token"] = tokenEl.value.trim();
+      return h;
+    }
+
+    function renderState(st) {
+      document.getElementById("dot").style.color = st.connected ? "#22c55e" : "#ef4444";
+      document.getElementById("connectBtn").textContent = st.connected ? "Reconnect" : "Connect";
+      document.getElementById("feedback").textContent = st.last_feedback || "";
+      document.getElementById("sentCount").textContent = "Sent: " + (st.sent_count ?? 0);
+      const logEl = document.getElementById("log");
+      if (Array.isArray(st.logs)) {
+        logEl.innerHTML = st.logs.map(l =>
+          `<div class="log-${l.kind || "info"}">${l.ts}  ${l.text}</div>`
+        ).join("");
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    }
+
+    async function api(path, body) {
+      const res = await fetch(path, {
+        method: body ? "POST" : "GET",
+        headers: headers(),
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById("feedback").textContent = data.error || ("HTTP " + res.status);
+        return null;
+      }
+      renderState(data);
+      return data;
+    }
+
+    function connectPhone() {
+      api("/api/connect", { addr: document.getElementById("addr").value.trim() });
+    }
+
+    function sendKey(code, label) {
+      api("/api/key", { code, label });
+    }
+
+    function sendCmd(cmd, label) {
+      api("/api/cmd", { cmd, label });
+    }
+    function togglePairBox() {
+      const box = document.getElementById("pairBox");
+      box.style.display = box.style.display === "none" ? "flex" : "none";
+    }
+
+    function pairPhone() {
+      const pair_addr = document.getElementById("pairAddr").value.trim();
+      const pin = document.getElementById("pairPin").value.trim();
+      api("/api/pair", { pair_addr, pin });
+    }
+
+    function sendText() {
+      const el = document.getElementById("textBox");
+      if (!el.value.trim()) return;
+      api("/api/text", { text: el.value });
+      el.value = "";
+    }
+
+    api("/api/state");
+    setInterval(() => api("/api/state"), 2500);
+  </script>
+</body>
+</html>
