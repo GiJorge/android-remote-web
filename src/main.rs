@@ -17,6 +17,57 @@ use tokio::sync::{mpsc, oneshot, Mutex};
 const MAX_LOG_LINES: usize = 120;
 const INDEX_HTML: &str = include_str!("../web/index.html");
 
+const MANIFEST_JSON: &str = include_str!("../web/manifest.json");
+const SW_JS: &str = include_str!("../web/sw.js");
+use axum::http::header;
+
+//const INDEX_HTML: &str = include_str!("../web/index.html");
+const STYLE_CSS: &str = include_str!("../web/style.css");
+const APP_JS: &str = include_str!("../web/app.js");
+const FAVICON_SVG: &str = include_str!("../web/favicon.svg");
+
+async fn manifest_json() -> impl IntoResponse {
+    (
+        [(
+            header::CONTENT_TYPE,
+            "application/manifest+json; charset=utf-8",
+        )],
+        MANIFEST_JSON,
+    )
+}
+
+async fn sw_js() -> impl IntoResponse {
+    (
+        [(
+            header::CONTENT_TYPE,
+            "application/javascript; charset=utf-8",
+        )],
+        SW_JS,
+    )
+}
+
+async fn index() -> Html<&'static str> {
+    Html(INDEX_HTML)
+}
+
+async fn style_css() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], STYLE_CSS)
+}
+
+async fn app_js() -> impl IntoResponse {
+    (
+        [(
+            header::CONTENT_TYPE,
+            "application/javascript; charset=utf-8",
+        )],
+        APP_JS,
+    )
+}
+
+async fn favicon_svg() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "image/svg+xml")], FAVICON_SVG)
+}
+
 #[derive(Deserialize)]
 struct PairReq {
     pair_addr: String, // e.g. "192.168.1.50:37123"
@@ -329,9 +380,9 @@ struct TextReq {
     text: String,
 }
 
-async fn index() -> Html<&'static str> {
-    Html(INDEX_HTML)
-}
+// async fn index() -> Html<&'static str> {
+//     Html(INDEX_HTML)
+// }
 
 async fn get_state(State(ctx): State<ServerCtx>) -> Json<AppStateSnapshot> {
     let guard = ctx.state.lock().await;
@@ -537,6 +588,7 @@ async fn main() {
     };
 
 let protected_api = Router::new()
+
         .route("/api/state", get(get_state))
         .route("/api/pair", post(post_pair))
         .route("/api/connect", post(post_connect))
@@ -545,9 +597,15 @@ let protected_api = Router::new()
         .route("/api/cmd", post(post_cmd))
         .route("/api/text", post(post_text))
         .route("/api/seek", post(post_seek))
+       
         .layer(middleware::from_fn_with_state(ctx.clone(), auth_middleware));
     let app = Router::new()
         .route("/", get(index))
+        .route("/style.css", get(style_css))
+        .route("/app.js", get(app_js))
+        .route("/favicon.svg", get(favicon_svg))
+        .route("/manifest.json", get(manifest_json))
+        .route("/sw.js", get(sw_js))
         .merge(protected_api)
         .with_state(ctx);
 

@@ -3,301 +3,49 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Android Remote Web</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233b82f6'%3E%3Crect x='6' y='2' width='12' height='20' rx='3' ry='3'/%3E%3Ccircle cx='12' cy='18' r='1.2' fill='%23111114'/%3E%3C/svg%3E" />
-  <style>
-    :root,
-    [data-theme="dark"] {
-      --bg: #111114;
-      --panel: #1a1a1f;
-      --panel-border: #2a2a33;
-      --btn: #27272e;
-      --btn-hover: #34343d;
-      --accent: #1d4ed8;
-      --accent-hover: #2563eb;
-      --danger: #7f1d1d;
-      --danger-hover: #991b1b;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
-      --ok: #22c55e;
-      --err: #f87171;
-      --log-bg: #0b0b0d;
-      --log-border: #26262d;
-      --log-ok: #93c5fd;
-    }
-
-    [data-theme="light"] {
-      --bg: #f4f5f7;
-      --panel: #ffffff;
-      --panel-border: #d4d4d8;
-      --btn: #e4e4e7;
-      --btn-hover: #d4d4d8;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --danger: #dc2626;
-      --danger-hover: #b91c1c;
-      --text: #18181b;
-      --muted: #52525b;
-      --ok: #16a34a;
-      --err: #dc2626;
-      --log-bg: #fafafa;
-      --log-border: #d4d4d8;
-      --log-ok: #1d4ed8;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    body {
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 720px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: var(--panel);
-      border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 15px;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--muted);
-      background: var(--bg);
-      border: 1px solid var(--panel-border);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #71717a;
-      display: inline-block;
-    }
-
-    .nav-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    input,
-    button {
-      border: 0;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 14px;
-      color: var(--text);
-    }
-
-    input {
-      background: var(--bg);
-      border: 1px solid var(--panel-border);
-      flex: 1 1 180px;
-      min-width: 0;
-    }
-
-    input:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: -1px;
-    }
-
-    input.pin-input {
-      flex: 0 1 150px;
-    }
-
-    button {
-      background: var(--btn);
-      cursor: pointer;
-      font-weight: 600;
-      white-space: nowrap;
-      transition: background-color 0.12s ease;
-    }
-
-    button:hover {
-      background: var(--btn-hover);
-    }
-
-    .accent {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .accent:hover {
-      background: var(--accent-hover);
-    }
-
-    .danger {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
-    .danger:hover {
-      background: var(--danger-hover);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
-      gap: 8px;
-    }
-
-    @media (min-width: 540px) {
-      .grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-      }
-    }
-
-    .grid button {
-      padding: 13px 10px;
-      font-size: 14px;
-    }
-
-    .section-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-    }
-
-    .dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      max-width: 280px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .dpad button {
-      padding: 14px;
-      font-size: 16px;
-    }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg);
-      border: 1px solid var(--panel-border);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 12px;
-      color: var(--text);
-    }
-
-    .chip button {
-      background: transparent;
-      padding: 0 2px;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1;
-    }
-
-    .chip button:hover {
-      color: var(--err);
-      background: transparent;
-    }
-
-    .meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 12.5px;
-      color: var(--muted);
-      flex-wrap: wrap;
-    }
-
-    .log {
-      background: var(--log-bg);
-      border: 1px solid var(--log-border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      height: 220px;
-      overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      line-height: 1.45;
-    }
-
-    .log-ok { color: var(--log-ok); }
-    .log-err { color: var(--err); }
-    .log-info { color: var(--muted); }
-
-    .view {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .view.active {
-      display: flex;
-    }
-  </style>
+  <title>Android Remote</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
+  <!-- Inline SVG Icon Sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol>
+    <symbol id="i-bright-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2"/></symbol>
+    <symbol id="i-bright-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 5v1m0 12v1M5 12h1m12 0h1"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 14 12 6 20 6 4"/><line x1="18" y1="5" x2="18" y2="19"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></symbol>
+    <symbol id="i-rewind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol>
+    <symbol id="i-ff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></symbol>
+    <symbol id="i-vol-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></symbol>
+    <symbol id="i-vol-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></symbol>
+    <symbol id="i-recents" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
   <div class="app">
-    <!-- Top SPA Header -->
     <header class="topbar">
       <div class="brand">
+        <svg class="ico brand-ico"><use href="#i-phone"/></svg>
         <span>Android Remote</span>
         <span class="status-pill">
           <span id="dot" class="dot"></span>
@@ -306,120 +54,202 @@
       </div>
 
       <nav class="nav-group" aria-label="Views">
-        <button id="tabRemote" type="button" class="tab-btn active" onclick="switchView('remote')">Remote</button>
-        <button id="tabLogs" type="button" class="tab-btn" onclick="switchView('logs')">Connection &amp; Logs</button>
-        <button id="themeBtn" type="button" onclick="toggleTheme()" title="Toggle light/dark theme">☀ Light</button>
+        <button id="tabRemote" type="button" class="tab-btn active" data-view="remote">Remote</button>
+        <button id="tabLogs" type="button" class="tab-btn" data-view="logs">Connection &amp; Logs</button>
+        <button id="themeBtn" type="button" class="icon-btn" title="Toggle light/dark theme">
+          <svg id="themeIcon" class="ico"><use href="#i-sun"/></svg>
+          <span id="themeLabel">Light</span>
+        </button>
       </nav>
     </header>
 
-    <!-- Always-Accessible Quick Connect Bar -->
     <section class="card">
       <div class="row">
-        <button type="button" onclick="togglePairBox()">Pair PIN</button>
+        <button id="pairToggleBtn" type="button" class="icon-btn">
+          <svg class="ico"><use href="#i-key"/></svg>
+          <span>Pair PIN</span>
+        </button>
         <input id="addr" type="text" list="savedIpList" autocomplete="off" value="192.168.8.70:5555" placeholder="Connect IP:Port (rotating)" />
         <datalist id="savedIpList"></datalist>
-        <button type="button" onclick="saveCurrentIp()">Save</button>
-        <button id="connectBtn" type="button" class="accent" onclick="connectPhone()">Connect</button>
+        <button id="saveIpBtn" type="button" class="icon-btn">
+          <svg class="ico"><use href="#i-save"/></svg>
+          <span>Save</span>
+        </button>
+        <button id="connectBtn" type="button" class="accent icon-btn">
+          <svg class="ico"><use href="#i-link"/></svg>
+          <span id="connectLabel">Connect</span>
+        </button>
       </div>
 
-      <div id="savedIps" class="row" style="flex-wrap:wrap; gap:6px;"></div>
+      <div id="savedIps" class="chips-row"></div>
 
-      <div id="pairBox" class="row" style="display:none;">
+      <div id="pairBox" class="row hidden">
         <input id="pairAddr" type="text" placeholder="Pair IP:Port (from Pair with pairing code)" />
         <input id="pairPin" class="pin-input" type="text" inputmode="numeric" maxlength="8" placeholder="6-digit PIN" />
-        <button type="button" onclick="pairPhone()">Pair</button>
+        <button id="pairSubmitBtn" type="button">Pair</button>
       </div>
     </section>
 
-    <!-- SPA View 1: Remote Controls -->
     <main id="viewRemote" class="view active">
       <section class="card">
         <div class="section-label">Media, Volume &amp; System</div>
         <div class="grid">
-          <button type="button" class="danger" onclick="sendKey(26, 'Power')">⏻ Power</button>
-          <button type="button" onclick="sendKey(221, 'Bright+')">☀ Bright +</button>
-          <button type="button" onclick="sendKey(220, 'Bright-')">☾ Bright -</button>
+          <button type="button" class="danger icon-btn" data-key="26" data-label="Power">
+            <svg class="ico"><use href="#i-power"/></svg><span>Power</span>
+          </button>
+          <button type="button" class="icon-btn" data-key="221" data-label="Bright+">
+            <svg class="ico"><use href="#i-bright-up"/></svg><span>Bright +</span>
+          </button>
+          <button type="button" class="icon-btn" data-key="220" data-label="Bright-">
+            <svg class="ico"><use href="#i-bright-down"/></svg><span>Bright -</span>
+          </button>
 
-          <button type="button" onclick="sendKey(88, 'Prev')">⏮ Prev</button>
-          <button type="button" class="accent" onclick="sendKey(85, 'Play/Pause')">⏯ Play</button>
-          <button type="button" onclick="sendKey(87, 'Next')">⏭ Next</button>
+          <button type="button" class="icon-btn" data-key="88" data-label="Prev">
+            <svg class="ico"><use href="#i-prev"/></svg><span>Prev</span>
+          </button>
+          <button type="button" class="accent icon-btn" data-key="85" data-label="Play/Pause">
+            <svg class="ico"><use href="#i-play"/></svg><span>Play</span>
+          </button>
+          <button type="button" class="icon-btn" data-key="87" data-label="Next">
+            <svg class="ico"><use href="#i-next"/></svg><span>Next</span>
+          </button>
 
-          <button type="button" onclick="sendCmd('cmd media_session dispatch rewind', 'Seek -')">⏪ Seek -</button>
-          <button type="button" onclick="sendKey(86, 'Stop')">⏹ Stop</button>
-          <button type="button" onclick="sendCmd('cmd media_session dispatch fast-forward', 'Seek +')">⏩ Seek +</button>
+          <button type="button" class="icon-btn" data-cmd="cmd media_session dispatch rewind" data-label="Seek -">
+            <svg class="ico"><use href="#i-rewind"/></svg><span>Seek -</span>
+          </button>
+          <button type="button" class="icon-btn" data-key="86" data-label="Stop">
+            <svg class="ico"><use href="#i-stop"/></svg><span>Stop</span>
+          </button>
+          <button type="button" class="icon-btn" data-cmd="cmd media_session dispatch fast-forward" data-label="Seek +">
+            <svg class="ico"><use href="#i-ff"/></svg><span>Seek +</span>
+          </button>
 
-          <button type="button" onclick="sendKey(25, 'Vol -')">🔉 Vol -</button>
-          <button type="button" onclick="sendKey(164, 'Mute')">🔇 Mute</button>
-          <button type="button" onclick="sendKey(24, 'Vol +')">🔊 Vol +</button>
+          <button type="button" class="icon-btn" data-key="25" data-label="Vol -">
+            <svg class="ico"><use href="#i-vol-down"/></svg><span>Vol -</span>
+          </button>
+          <button type="button" class="icon-btn" data-key="164" data-label="Mute">
+            <svg class="ico"><use href="#i-mute"/></svg><span>Mute</span>
+          </button>
+          <button type="button" class="icon-btn" data-key="24" data-label="Vol +">
+            <svg class="ico"><use href="#i-vol-up"/></svg><span>Vol +</span>
+          </button>
 
-          <button type="button" onclick="sendKey(4, 'Back')">◀ Back</button>
-          <button type="button" onclick="sendKey(3, 'Home')">● Home</button>
-          <button type="button" onclick="sendKey(187, 'Recents')">■ Recents</button>
+          <button type="button" class="icon-btn" data-key="4" data-label="Back">
+            <svg class="ico"><use href="#i-back"/></svg><span>Back</span>
+          </button>
+          <button type="button" class="icon-btn" data-key="3" data-label="Home">
+            <svg class="ico"><use href="#i-home"/></svg><span>Home</span>
+          </button>
+          <button type="button" class="icon-btn" data-key="187" data-label="Recents">
+            <svg class="ico"><use href="#i-recents"/></svg><span>Recents</span>
+          </button>
 
-          <button type="button" onclick="sendCmd('cmd statusbar expand-notifications', 'Notif')">↓ Notif</button>
-          <button type="button" onclick="sendKey(120, 'Shot')">📷 Shot</button>
-          <button type="button" onclick="sendCmd('cmd media_session list', 'Sessions')">♪ Sessions</button>
+          <button type="button" class="icon-btn" data-cmd="cmd statusbar expand-notifications" data-label="Notif">
+            <svg class="ico"><use href="#i-bell"/></svg><span>Notif</span>
+          </button>
+          <button type="button" class="icon-btn" data-key="120" data-label="Shot">
+            <svg class="ico"><use href="#i-camera"/></svg><span>Shot</span>
+          </button>
+          <button type="button" class="icon-btn" data-cmd="cmd media_session list" data-label="Sessions">
+            <svg class="ico"><use href="#i-music"/></svg><span>Sessions</span>
+          </button>
         </div>
       </section>
+
+
 
       <section class="card">
         <div class="section-label">Navigation (D-Pad)</div>
         <div class="dpad">
           <div></div>
-          <button type="button" onclick="sendKey(19, 'Up')">▲</button>
+          <button type="button" class="icon-btn" data-key="19" data-label="Up" aria-label="Up">
+            <svg class="ico"><use href="#i-up"/></svg>
+          </button>
           <div></div>
 
-          <button type="button" onclick="sendKey(21, 'Left')">◀</button>
-          <button type="button" class="accent" onclick="sendKey(66, 'OK')">OK</button>
-          <button type="button" onclick="sendKey(22, 'Right')">▶</button>
+          <button type="button" class="icon-btn" data-key="21" data-label="Left" aria-label="Left">
+            <svg class="ico"><use href="#i-left"/></svg>
+          </button>
+          <button type="button" class="accent" data-key="66" data-label="OK">OK</button>
+          <button type="button" class="icon-btn" data-key="22" data-label="Right" aria-label="Right">
+            <svg class="ico"><use href="#i-right"/></svg>
+          </button>
 
-          <button type="button" onclick="sendKey(4, 'Back')">↩</button>
-          <button type="button" onclick="sendKey(20, 'Down')">▼</button>
-          <button type="button" onclick="sendKey(187, 'Recents')">■</button>
+          <button type="button" class="icon-btn" data-key="4" data-label="Back" aria-label="Back">
+            <svg class="ico"><use href="#i-undo"/></svg>
+          </button>
+          <button type="button" class="icon-btn" data-key="20" data-label="Down" aria-label="Down">
+            <svg class="ico"><use href="#i-down"/></svg>
+          </button>
+          <button type="button" class="icon-btn" data-key="187" data-label="Recents" aria-label="Recents">
+            <svg class="ico"><use href="#i-recents"/></svg>
+          </button>
         </div>
       </section>
-
+      <section class="card">
+        <div class="section-label">Touchpad (PS4 Top Pad)</div>
+        <div id="touchPad" class="touchpad" tabindex="0" aria-label="Touchpad surface">
+          <div id="touchCursor" class="touch-cursor"></div>
+        </div>
+        <div class="row">
+          <button id="padClickBtn" type="button" class="accent">Left Tap</button>
+          <button id="padRightBtn" type="button">Right / Long Press</button>
+          <button id="padCenterBtn" type="button">Center Pointer</button>
+        </div>
+        <div class="meta">
+          <span id="padCoords">Screen: 540, 1200</span>
+          <span>Tap to click · Drag to swipe/scroll</span>
+        </div>
+      </section>
       <section class="card">
         <div class="section-label">Scroll</div>
         <div class="grid">
-          <button type="button" onclick="sendCmd('input swipe 540 600 540 1600 220', 'Scroll Up')">↑ Scroll Up</button>
-          <button type="button" onclick="sendCmd('input swipe 540 1600 540 600 220', 'Scroll Down')">↓ Scroll Down</button>
-          <button type="button" onclick="sendCmd('input swipe 900 1200 180 1200 180', 'Swipe →')">→ Next Page</button>
+          <button type="button" class="icon-btn" data-cmd="input swipe 540 600 540 1600 220" data-label="Scroll Up">
+            <svg class="ico"><use href="#i-up"/></svg><span>Scroll Up</span>
+          </button>
+          <button type="button" class="icon-btn" data-cmd="input swipe 540 1600 540 600 220" data-label="Scroll Down">
+            <svg class="ico"><use href="#i-down"/></svg><span>Scroll Down</span>
+          </button>
+          <button type="button" class="icon-btn" data-cmd="input swipe 900 1200 180 1200 180" data-label="Next Page">
+            <svg class="ico"><use href="#i-right"/></svg><span>Next Page</span>
+          </button>
         </div>
       </section>
 
       <section class="card">
         <div class="section-label">Quick Launch</div>
         <div class="row">
-          <input id="pkgInput" type="text" placeholder="Package name (e.g. com.android.settings)" onkeydown="if(event.key==='Enter') launchApp(this.value)" />
-          <button type="button" onclick="launchApp(document.getElementById('pkgInput').value)">Launch</button>
+          <input id="pkgInput" type="text" placeholder="Package name (e.g. com.android.settings)" />
+          <button id="launchPkgBtn" type="button">Launch</button>
         </div>
-        <div class="row" style="gap:6px;">
-          <button type="button" onclick="launchApp('com.android.settings')">Settings</button>
-          <button type="button" onclick="launchApp('com.termux')">Termux</button>
-          <button type="button" onclick="launchApp('com.audiobookshelf.app')">Audiobookshelf</button>
-          <button type="button" onclick="launchApp('com.brave.browser')">Brave</button>
-          <button type="button" onclick="launchApp('com.android.swingmusic')">Swingmusic</button>
-          <button type="button" onclick="launchApp('com.alphainventor.filemanager')">FileManager</button>
+        <div class="row">
+          <button type="button" data-pkg="com.android.settings">Settings</button>
+          <button type="button" data-pkg="com.termux">Termux</button>
+          <button type="button" data-pkg="com.audiobookshelf.app">Audiobookshelf</button>
+          <button type="button" data-pkg="com.brave.browser">Brave</button>
+          <button type="button" data-pkg="com.android.swingmusic">Swingmusic</button>
+          <button type="button" data-pkg="com.alphainventor.filemanager">FileManager</button>
         </div>
       </section>
 
       <section class="card">
         <div class="section-label">Text Input</div>
         <div class="row">
-          <input id="textBox" type="text" placeholder="Type text to phone..." onkeydown="if(event.key==='Enter') sendText()" />
-          <button type="button" onclick="sendText()">Send</button>
+          <input id="textBox" type="text" placeholder="Type text to phone..." />
+          <button id="sendTextBtn" type="button" class="icon-btn">
+            <svg class="ico"><use href="#i-send"/></svg>
+            <span>Send</span>
+          </button>
         </div>
       </section>
     </main>
 
-    <!-- SPA View 2: Auth & Command Logs -->
     <section id="viewLogs" class="view">
       <div class="card">
         <div class="section-label">Server Token</div>
         <div class="row">
           <input id="token" type="password" placeholder="Optional token (REMOTE_TOKEN)" />
-          <button type="button" onclick="refreshState()">Sync State</button>
+          <button id="syncBtn" type="button">Sync State</button>
         </div>
       </div>
 
@@ -429,248 +259,12 @@
       </div>
     </section>
 
-    <!-- Footer Status Bar -->
     <footer class="meta">
       <span id="feedback">Ready</span>
       <span id="sentCount">Sent: 0</span>
     </footer>
   </div>
 
-  <script>
-    const IPS_KEY = "android_remote_ips";
-    const LAST_IP_KEY = "android_remote_last_ip";
-    const TOKEN_KEY = "remote_token";
-    const THEME_KEY = "android_remote_theme";
-    const VIEW_KEY = "android_remote_view";
-
-    const tokenEl = document.getElementById("token");
-    const addrEl = document.getElementById("addr");
-    const savedIpsEl = document.getElementById("savedIps");
-    const savedIpListEl = document.getElementById("savedIpList");
-    const themeBtn = document.getElementById("themeBtn");
-
-    function getPreferredTheme() {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (saved === "light" || saved === "dark") return saved;
-      return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
-        ? "light"
-        : "dark";
-    }
-
-    function applyTheme(theme) {
-      const next = theme === "light" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem(THEME_KEY, next);
-      if (themeBtn) {
-        themeBtn.textContent = next === "dark" ? "☀ Light" : "☾ Dark";
-      }
-    }
-
-    function toggleTheme() {
-      const current = document.documentElement.getAttribute("data-theme") || "dark";
-      applyTheme(current === "dark" ? "light" : "dark");
-    }
-
-    function switchView(view) {
-      const target = view === "logs" ? "logs" : "remote";
-      localStorage.setItem(VIEW_KEY, target);
-
-      const isRemote = target === "remote";
-      document.getElementById("viewRemote").classList.toggle("active", isRemote);
-      document.getElementById("viewLogs").classList.toggle("active", !isRemote);
-      document.getElementById("tabRemote").classList.toggle("active", isRemote);
-      document.getElementById("tabLogs").classList.toggle("active", !isRemote);
-    }
-
-    function getSavedIps() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(IPS_KEY) || "[]");
-        return Array.isArray(raw) ? raw : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function setSavedIps(list) {
-      localStorage.setItem(IPS_KEY, JSON.stringify(list.slice(0, 12)));
-      renderSavedIps();
-    }
-
-    function saveIp(ip, selectIt = false) {
-      const clean = (ip || "").trim();
-      if (!clean) return;
-      localStorage.setItem(LAST_IP_KEY, clean);
-      const current = getSavedIps().filter(x => x !== clean);
-      current.unshift(clean);
-      setSavedIps(current);
-      if (selectIt && addrEl) addrEl.value = clean;
-    }
-
-    function saveCurrentIp() {
-      saveIp(addrEl ? addrEl.value : "", false);
-    }
-
-    function removeIp(ip) {
-      setSavedIps(getSavedIps().filter(x => x !== ip));
-    }
-
-    function useSavedIp(ip) {
-      if (addrEl) addrEl.value = ip;
-      localStorage.setItem(LAST_IP_KEY, ip);
-    }
-
-    function renderSavedIps() {
-      const ips = getSavedIps();
-
-      if (savedIpListEl) {
-        savedIpListEl.innerHTML = "";
-        ips.forEach((ip) => {
-          const opt = document.createElement("option");
-          opt.value = ip;
-          savedIpListEl.appendChild(opt);
-        });
-      }
-
-      if (savedIpsEl) {
-        savedIpsEl.innerHTML = "";
-        ips.forEach((ip) => {
-          const chip = document.createElement("span");
-          chip.className = "chip";
-
-          const label = document.createElement("span");
-          label.style.cursor = "pointer";
-          label.textContent = ip;
-          label.addEventListener("click", () => useSavedIp(ip));
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.title = "Remove";
-          delBtn.textContent = "×";
-          delBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            removeIp(ip);
-          });
-
-          chip.appendChild(label);
-          chip.appendChild(delBtn);
-          savedIpsEl.appendChild(chip);
-        });
-      }
-    }
-
-    function headers() {
-      const h = { "Content-Type": "application/json" };
-      const tok = tokenEl ? tokenEl.value.trim() : "";
-      if (tok) h["X-Remote-Token"] = tok;
-      return h;
-    }
-
-    function renderState(st) {
-      const dot = document.getElementById("dot");
-      const connLabel = document.getElementById("connLabel");
-      if (dot) dot.style.background = st.connected ? "var(--ok)" : "var(--err)";
-      if (connLabel) connLabel.textContent = st.connected ? "Connected" : "Disconnected";
-
-      document.getElementById("connectBtn").textContent = st.connected ? "Reconnect" : "Connect";
-      document.getElementById("feedback").textContent = st.last_feedback || "";
-      document.getElementById("sentCount").textContent = "Sent: " + (st.sent_count ?? 0);
-
-      const logEl = document.getElementById("log");
-      if (logEl && Array.isArray(st.logs)) {
-        logEl.innerHTML = st.logs.map(l =>
-          `<div class="log-${l.kind || "info"}">${l.ts}  ${l.text}</div>`
-        ).join("");
-        logEl.scrollTop = logEl.scrollHeight;
-      }
-    }
-
-    async function api(path, body) {
-      const res = await fetch(path, {
-        method: body ? "POST" : "GET",
-        headers: headers(),
-        body: body ? JSON.stringify(body) : undefined
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        document.getElementById("feedback").textContent = data.error || ("HTTP " + res.status);
-        return null;
-      }
-      renderState(data);
-      return data;
-    }
-
-    function refreshState() {
-      return api("/api/state");
-    }
-
-    function launchApp(pkg) {
-      const clean = (pkg || "").trim();
-      if (!clean) return;
-      sendCmd(
-        `monkey -p ${clean} -c android.intent.category.LAUNCHER 1`,
-        `Open ${clean}`
-      );
-    }
-
-    function connectPhone() {
-      const ip = addrEl ? addrEl.value.trim() : "";
-      if (!ip) return;
-      saveIp(ip, false);
-      api("/api/connect", { addr: ip });
-    }
-
-    function sendKey(code, label) {
-      api("/api/key", { code, label });
-    }
-
-    function sendCmd(cmd, label) {
-      api("/api/cmd", { cmd, label });
-    }
-
-    function togglePairBox() {
-      const box = document.getElementById("pairBox");
-      box.style.display = box.style.display === "none" ? "flex" : "none";
-    }
-
-    function pairPhone() {
-      const pair_addr = document.getElementById("pairAddr").value.trim();
-      const pin = document.getElementById("pairPin").value.trim();
-      api("/api/pair", { pair_addr, pin });
-    }
-
-    function sendText() {
-      const el = document.getElementById("textBox");
-      if (!el.value.trim()) return;
-      api("/api/text", { text: el.value });
-      el.value = "";
-    }
-
-    function initApp() {
-      applyTheme(getPreferredTheme());
-      switchView(localStorage.getItem(VIEW_KEY) || "remote");
-
-      if (tokenEl) {
-        tokenEl.value = localStorage.getItem(TOKEN_KEY) || "";
-        tokenEl.addEventListener("change", () => {
-          localStorage.setItem(TOKEN_KEY, tokenEl.value);
-        });
-      }
-
-      const lastIp = localStorage.getItem(LAST_IP_KEY);
-      if (lastIp && addrEl) {
-        addrEl.value = lastIp;
-      }
-      renderSavedIps();
-
-      refreshState();
-      setInterval(refreshState, 2500);
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", initApp);
-    } else {
-      initApp();
-    }
-  </script>
+  <script src="/app.js"></script>
 </body>
 </html>
